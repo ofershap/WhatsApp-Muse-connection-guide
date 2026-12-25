@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.3.0",
+    "https-proxy-agent": "^9.1.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  },
+  "description": "Persistent personal WhatsApp connection for an AI agent, read-only by default",
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "ai-agent",
+    "muse"
+  ],
+  "license": "MIT",
+  "main": "server.mjs",
+  "name": "muse-whatsapp",
+  "scripts": {
+    "check": "node --check server.mjs",
+    "start": "node server.mjs",
+    "example": "node example/run-example.mjs",
+    "test": "node --test test/example.test.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

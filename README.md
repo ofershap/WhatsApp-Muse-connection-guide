@@ -1,57 +1,95 @@
-# WhatsApp for Muse: Connection Guide
+# חיבור וואטסאפ אישי רציף לסוכן AI
 
-Want to talk to Meta Muse in WhatsApp without giving it access to your other chats? This guide walks through the supported connection, explains how to undo it, and gives you an offline harness for testing message rules before using any real data.
+שרת קטן שמחבר את חשבון הוואטסאפ האישי של המשתמש לסוכן ה־AI שלו, כמו Muse, בחיבור אחד רציף שלא צריך לצמד מחדש בכל פעם. ברירת המחדל היא קריאה בלבד: הסוכן קולט הודעות חדשות, מסכם קבוצות ועוקב אחרי מה שחשוב, בלי לשלוח כלום ובלי לסמן נקרא.
 
-## Connect Muse in WhatsApp
+הקורא העיקרי של הקובץ הזה הוא סוכן AI שמקים את החיבור עבור המשתמש שלו. אם אתה הסוכן, עקוב אחרי הצעדים לפי הסדר, ואל תדלג על האימות בסוף. אם אתה בן אדם, תן לסוכן שלך קישור לריפו הזה ותגיד לו להקים לך את זה.
 
-1. Open WhatsApp on your phone. From **Chats**, look for Muse or **Try Muse** if it is available to you. If you already use Muse, follow the prompts to connect your existing agent rather than creating another one.
-2. Review which Meta account and profiles will have access, then finish the setup in the app. If you are sent to the Muse app, continue there. Keep any setup link or one-time code private.
-3. Open the Muse chat and send a harmless test message. Muse sees this conversation and what you choose to share with it, such as forwarded messages or files. It does not read your other chats or contacts by default.
+## אזהרה כנה, לפני שמתחילים
 
-See [WhatsApp's Muse setup instructions](https://faq.whatsapp.com/1135041965850388/?cms_platform=iphone&helpref=platform_switcher) for the exact path for your account. Availability varies. If you do not see the feature, do not substitute an unofficial client. If you need another service, review [Muse's official connector settings](https://www.meta.com/help/superintelligence/1687253048996149/) and grant only the permissions you need.
+השרת בנוי על Baileys, ספרייה לא רשמית שמדברת עם וואטסאפ כמו מכשיר מקושר. זה לא ממשק רשמי של מטא. וואטסאפ יכולה לחסום את החשבון, זמנית או לצמיתות, במיוחד אם שולחים הרבה הודעות או מתנהגים כמו בוט. בקריאה בלבד הסיכון נמוך יותר, אבל הוא לא אפס. מי שמתקין את זה עושה זאת על אחריותו, ועדיף לא על מספר שאי אפשר להרשות לעצמך לאבד.
 
-## Use WhatsApp Web as a linked device
+עוד שני דברים לדעת: מכשיר מקושר מתנתק אם הטלפון הראשי לא פעיל כ־14 יום, ויש גבול למספר המכשירים המקושרים בחשבון.
 
-This is a separate setup. Linking your own browser to WhatsApp does **not** grant Muse access to your other chats or install a connector.
+## מה השרת עושה
 
-1. Open [WhatsApp Web](https://web.whatsapp.com/) in a browser you control. On your phone, open **Linked devices** and choose **Link a device**. Confirm it is your device and scan the QR code. You can also use WhatsApp's [phone-number and one-time-code sign-in](https://faq.whatsapp.com/1324084875126592/?cms_platform=web) if offered.
-2. Use a dedicated browser profile on a trusted device if you need to keep the session separate. Treat the profile as signed-in access to your chats. Do not share or export it, put it in a repo, or expose the browser to a remote agent. Closing the browser is not a substitute for signing out.
-3. To revoke browser access, remove the device from **Linked devices** on your phone. See [WhatsApp's unlinking instructions](https://faq.whatsapp.com/834124628020911/?cms_platform=iphone&helpref=platform_switcher). If a session is lost, re-link through the official prompt rather than copying session data or bypassing a check.
+- מתחבר כמכשיר מקושר אחרי צימוד QR אחד מהטלפון.
+- שומר את מצב החיבור ב־auth/, כך שאחרי נפילה, הפעלה מחדש או החלפת מחשב החיבור חוזר לבד, בלי צימוד נוסף.
+- קולט הודעות חדשות בלבד ושומר אותן מקומית ב־data/events.ndjson, שורה לכל הודעה: מזהה, צ׳אט, שולח, שם, זמן וטקסט. בלי היסטוריה אחורה ובלי סימון נקרא.
+- כותב את רשימת הקבוצות ושמותיהן ל־data/groups.json, כדי שאפשר יהיה לזהות קבוצה לפי שם.
+- כותב את מצב החיבור ל־data/status.json.
+- שליחה, רק אם הוגדרה במפורש: קבוצה אחת ב־config.json, דרך תור יוצא מקומי עם מניעת כפילויות. בלי הגדרה, אין שליחה בכלל.
 
-This is an independent guide, not a Meta or WhatsApp product. Unofficial clients and unauthorized automation can lead to restrictions or suspension. A working browser sign-in is not permission to automate it. See the [WhatsApp Messaging Guidelines](https://www.whatsapp.com/legal/messaging-guidelines) and [WhatsApp's note on unofficial apps](https://faq.whatsapp.com/1217634902127718).
+## התקנה, צעד אחרי צעד לסוכן
 
-## Test rules offline first
+דרישות: Node.js בגרסה 20 ומעלה, וגישה לאינטרנט. אם הסביבה עוברת דרך פרוקסי, השרת קורא את משתנה הסביבה https_proxy.
 
-The included Python harness reads fictional events and records the results in a local SQLite file. It does not connect to Muse or WhatsApp, read a live account, or send anything. Use Python 3.10 or later; no extra packages are needed.
+1. שכפל את הריפו למקום קבוע במחשב של הסוכן, כזה ששורד הפעלה מחדש. תיקיית auth/ שתיווצר שם היא פרטי החיבור, והיא חייבת להישאר.
+2. התקן תלויות: `npm install`
+3. העתק את config.example.json ל־config.json. השאר את allowed_group ריק בשלב הזה. שליחה מפעילים רק אחרי שהמשתמש אישר במפורש קבוצה ותוכן.
+4. קרא את GUARDRAILS.md. אלה כללים קשיחים, לא המלצות. החשוב שבהם: צימוד ב־QR בלבד, בלי בקשות קוד צימוד חוזרות.
+5. הפעל: `./run.sh` וחכה כמה שניות.
+6. בדוק את data/status.json. כשהמצב הוא qr_ready, נוצרה תמונת QR ב־data/qr.png.
+7. שלח למשתמש את תמונת ה־QR ובקש ממנו לסרוק מהטלפון: וואטסאפ, הגדרות, מכשירים מקושרים, קישור מכשיר. הקוד מתחלף כל כמה שניות, אז שלח תמונה טרייה. אם פג, שלח את התמונה החדשה שנוצרה, בלי להפעיל את השרת מחדש.
+8. אחרי הסריקה, בדוק ש־data/status.json מראה connected וש־data/groups.json נוצר עם הקבוצות של המשתמש.
+9. אמת שהחיבור שורד: עצור את השרת, הפעל שוב עם `./run.sh`, ובדוק שהוא חוזר ל־connected לבד, בלי QR חדש. זה המבחן שההקמה הצליחה. בלי זה, אין חיבור רציף.
+10. הגדר כלב שמירה: משימה מתוזמנת שבודקת כל דקה שהשרת רץ ומרימה אותו עם `./run.sh` אם נפל. כלב השמירה שקט כשהכול תקין או כשמחכים לצימוד, ומעיר את הסוכן רק אם החשבון נותק וצריך צימוד מחדש או אם השרת לא עולה. שים לב: אם המחשב עצמו מתחלף או מתעדכן, קבצים נשמרים ותהליכים לא, ולכן כלב השמירה הוא מנגנון ההפעלה מחדש.
+11. דווח למשתמש שהחיבור פעיל, מה הוא קולט, ושהוא בקריאה בלבד עד שיאשר אחרת.
 
-```sh
-python3 demo.py
-python3 -m unittest -v
+## שליחה לקבוצה אחת, רק באישור מפורש
+
+אם המשתמש רוצה שהסוכן ישלח הודעות לקבוצה מסוימת, למשל קבוצה משפחתית:
+
+1. בקש אישור מפורש: איזו קבוצה, ואיזה תוכן בדיוק מותר לשלוח לשם. שום דבר מעבר לזה.
+2. מצא את מזהה הקבוצה ב־data/groups.json לפי השם, וכתוב אותו ב־config.json בשדה allowed_group.
+3. הפעל את השרת מחדש.
+4. כדי לשלוח, הוסף שורה ל־data/outbox.ndjson: אובייקט JSON עם id ייחודי ו־text. השרת שולח תוך כמה שניות ורושם את המזהה ב־data/sent.json, כך שאותה הודעה לא תישלח פעמיים גם אם התור ייקרא שוב.
+
+השרת לא יכול לשלוח לשום צ׳אט אחר. המזהה היחיד בקוד הוא זה שבקונפיג.
+
+## דוגמת דמה מקומית, בלי חשבון ובלי שליחה
+
+לפני שמחברים חשבון אמיתי, מריצים את הדוגמה המקומית. היא עובדת עם הודעות דמה בלבד, בלי חיבור לחשבון אישי ובלי גישה להודעות אמיתיות, ומפרידה בין שלושה חלקים: מקור האירועים (`example/events.dummy.ndjson`), כללי הסינון (`example/classify.mjs`) והפלט המקומי (`example/output.ndjson`).
+
+הרצה:
+
+```bash
+npm run example
+npm test
 ```
 
-| Fictional input | Local result |
-| --- | --- |
-| A message containing `claim a prize` | `dummy_spam` |
-| A transaction of 150 fictional credits | `dummy_transaction_alert` |
-| An event ID repeated in the input | One stored result |
+הדוגמה מסווגת הודעת ספאם דמה ומתעדת התראה על עסקת דמה בפלט המקומי. היא לא שולחת דבר למייל או לקבוצה, לא מחברת מספר אמיתי ולא מעתיקה קוד או נתונים ממערכת קיימת. קוד אימות דמה מסווג ומושמט, ותוכנו לא נכתב לפלט.
 
-To test recovery after an interrupted run:
+הבדיקות מכסות שני דברים: הרצה חוזרת לא יוצרת כפילויות, כי הפלט עצמו הוא רישום האירועים שכבר טופלו, ואירוע לא נעלם כשהרצה נקטעת באמצע, כי מקור האירועים לא נמחק וההרצה הבאה ממשיכה ממנו.
 
-```sh
-python3 demo.py --database replay.sqlite --simulate-crash before-commit
-python3 demo.py --database replay.sqlite
-```
+## דוגמה שעובדת: SMS למייל, סינון ספאם, חיובי אשראי לקבוצה
 
-The first command deliberately exits with status 75. You can also test `after-commit`. A unique event ID and a single SQLite transaction prevent duplicate local results in either case. This does not guarantee exactly-once delivery in any external system. Do not put real messages, contact details or financial data into the fixture.
+זו הדוגמה שהריפו הזה נולד ממנה.
 
-For bug reports and patches, see [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+המשתמש מגדיר בטלפון אוטומציה שמעבירה כל SMS נכנס לכתובת המייל של הסוכן. הסוכן מסווג כל הודעה שמגיעה:
 
-## Author
+- חיוב אשראי: מחלץ סכום, בית עסק ותאריך, וכותב שורה לתור היוצא בפורמט קצר, למשל "חיוב אשראי: 129 ש״ח, סופר, 25.12". החיוב נוחת בקבוצה המשפחתית תוך דקות.
+- ספאם שיווקי: מתעלם בשקט, בלי לדווח למשתמש. אפשר לרשום שולח וסוג בקובץ מקומי, כדי שאחרי כמה ימים יהיה אפשר להציע למשתמש אילו שולחים לחסום בטלפון.
+- קוד אימות או סיסמה חד־פעמית: לא נשלח לשום מקום, לא נשמר ולא נרשם.
+- כל השאר: בשקט, אלא אם משהו חריג כמו התראת בנק על פעילות חשודה.
 
-[![Made by ofershap](https://gitshow.dev/api/card/ofershap)](https://gitshow.dev/ofershap)
+## תקלות ידועות
 
-[Ofer Shapira's blog](https://ofershap.github.io/) · [GitHub](https://github.com/ofershap)
+- החיבור נסגר שוב ושוב עם קוד 408: כמעט תמיד גרסת פרוטוקול ישנה. השרת משתמש ב־fetchLatestWaWebVersion כדי לקבל את הגרסה העדכנית. אל תחליף את זה בגרסה קבועה בקוד.
+- שגיאת rate-overlimit בצימוד: בקשו יותר מדי קודי צימוד. עוצרים, מחכים, ומצמדים ב־QR. לא מנסים שוב ושוב.
+- השרת מתנתק ומתחבר בלולאה: כנראה רצים שני מופעים עם אותם פרטי חיבור. הנעילה בקוד מונעת את זה, אבל בדוק שלא רץ עותק ישן מתיקייה אחרת.
+- המצב הוא logged_out: החשבון נותק מהטלפון או פג. צריך צימוד QR מחדש, באישור המשתמש. אין התאוששות אוטומטית.
+- אין היסטוריה: השרת קולט הודעות חדשות מהרגע שחובר. הודעות מאתמול לא יגיעו. זו בחירה מכוונת, לא תקלה.
 
-## License
+## פרטיות
 
-[MIT](LICENSE) © [Ofer Shapira](https://github.com/ofershap)
+הכול נשאר מקומי: הודעות, קבוצות ומצב חיבור בקבצים ליד השרת. תיקיית auth/ היא מפתח לחשבון, לא מעלים אותה לגיט ולא שולחים אותה לאף אחד. ה־.gitignore בריפו כבר מכסה אותה, את data/ ואת config.json.
+
+## מדריך חיבור קשור
+
+מדריך החיבור העדכני: https://github.com/ofershap/WhatsApp-Muse-connection-guide
+
+המדריך מסביר איך להפעיל את מיוז בתוך וואטסאפ, איך לקשר ולנתק דפדפן דרך וואטסאפ ווב, ומה ההבדל בין שני החיבורים. קישור הדפדפן לא נותן למיוז גישה לשיחות אחרות. הקוד במדריך מיועד לבדיקות מקומיות עם נתוני דמה בלבד, ברישיון MIT.
+
+## רישיון
+
+MIT.
