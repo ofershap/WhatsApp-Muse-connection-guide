@@ -107,6 +107,11 @@ The user sets up a phone automation that forwards every incoming SMS to the agen
 
 Everything stays local: messages, groups and connection state in files next to the server. The `auth/` folder is a key to the account. Never commit it and never send it to anyone. The `.gitignore` in this repo already covers it, `data/` and `config.json`.
 
+Two built-in protections:
+
+- One-time verification codes are never stored. If an incoming message looks like an OTP (Hebrew or English wording plus a 4 to 8 digit code), the server drops the message body before writing and keeps only metadata marked `redacted`. A live code never sits in the events file.
+- Optional chat allowlist. Set `allowed_chats` in `config.json` to a list of chat and group IDs, and only messages from those chats are stored. Empty or missing means all chats, as before.
+
 ## What it is not
 
 - It is not an official WhatsApp integration and it is not supported by Meta.

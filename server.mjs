@@ -23,6 +23,9 @@ const statusFile = path.join(dataDir, 'status.json');
 let config = {};
 try { config = JSON.parse(fs.readFileSync(path.join(dir, 'config.json'), 'utf8')); } catch {}
 const ALLOWED_GROUP = (config.allowed_group || '').trim();
+// רשימת היתר אופציונלית: allowed_chats עם מזהי שיחות וקבוצות.
+// ריק או חסר פירושו שכל ההודעות נשמרות, כמו קודם. כשמוגדר, רק שיחות מהרשימה נשמרות.
+const ALLOWED_CHATS = new Set((Array.isArray(config.allowed_chats) ? config.allowed_chats : []).map((x) => String(x).trim()).filter(Boolean));
 
 function writeStatus(patch) {
   let cur = {};
@@ -38,6 +41,18 @@ try {
   if (old && old !== process.pid) { process.kill(old, 0); console.log('ALREADY_RUNNING', old); process.exit(0); }
 } catch {}
 fs.writeFileSync(lockFile, String(process.pid));
+
+
+// סינון קודי אימות לפני שמירה: הודעה עם קוד חד־פעמי לא נשמרת עם גוף ההודעה.
+// שומרים רק מטא־דאטה וסימון redacted, כדי שקוד בתוקף לא יישב בקובץ ההודעות.
+// מזהים הקשר של קוד אימות בעברית ובאנגלית יחד עם רצף של 4 עד 8 ספרות,
+// כדי לא לפגוע בהודעות רגילות עם מספרים.
+const OTP_CONTEXT = /(ה?קוד\s*(ה?אימות|ה?חד[- ]?פעמי|ה?כניסה|ה?התחברות|ה?אישור|ה?זיהוי|שלך|הוא)|סיסמ[הת]\s*חד[- ]?פעמי|אימות\s*דו[- ]?שלבי|\botp\b|one[- ]?time\s*(code|password|passcode)|verification\s*code|security\s*code|login\s*code|passcode|your\s+code\s+is|code\s+is\s*:?|2fa)/i;
+const OTP_DIGITS = /\b\d{4,8}\b|\b\d{3}[- ]\d{3}\b/;
+function redactOtp(text) {
+  if (text && OTP_CONTEXT.test(text) && OTP_DIGITS.test(text)) return { text: '', redacted: true };
+  return { text, redacted: false };
+}
 
 let reconnects = 0;
 async function start() {
@@ -102,7 +117,9 @@ async function start() {
     if (type !== 'notify') return;
     for (const m of messages) {
       if (!m.message || m.key.fromMe) continue;
-      const text = m.message.conversation || m.message.extendedTextMessage?.text || '';
+      if (ALLOWED_CHATS.size && !ALLOWED_CHATS.has(m.key.remoteJid)) continue;
+      const rawText = m.message.conversation || m.message.extendedTextMessage?.text || '';
+      const { text, redacted } = redactOtp(rawText);
       const ev = {
         id: m.key.id,
         chat: m.key.remoteJid,
@@ -110,6 +127,7 @@ async function start() {
         push_name: m.pushName || null,
         ts: Number(m.messageTimestamp || 0),
         text,
+        ...(redacted ? { redacted: true } : {}),
         received_at: new Date().toISOString(),
       };
       fs.appendFileSync(eventsFile, JSON.stringify(ev) + '\n');
