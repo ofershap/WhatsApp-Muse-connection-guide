@@ -1,95 +1,107 @@
-# חיבור וואטסאפ אישי רציף לסוכן AI
+# WhatsApp Muse Connection
 
-שרת קטן שמחבר את חשבון הוואטסאפ האישי של המשתמש לסוכן ה־AI שלו, כמו Muse, בחיבור אחד רציף שלא צריך לצמד מחדש בכל פעם. ברירת המחדל היא קריאה בלבד: הסוכן קולט הודעות חדשות, מסכם קבוצות ועוקב אחרי מה שחשוב, בלי לשלוח כלום ובלי לסמן נקרא.
+[עברית](README.he.md) · [Guardrails](GUARDRAILS.md)
 
-הקורא העיקרי של הקובץ הזה הוא סוכן AI שמקים את החיבור עבור המשתמש שלו. אם אתה הסוכן, עקוב אחרי הצעדים לפי הסדר, ואל תדלג על האימות בסוף. אם אתה בן אדם, תן לסוכן שלך קישור לריפו הזה ותגיד לו להקים לך את זה.
+**A persistent personal WhatsApp connection for your AI agent.** Pair once with a QR scan, and your agent (Muse, or any agent that can run Node) stays connected across restarts, crashes and machine swaps. No re-pairing every time.
 
-## אזהרה כנה, לפני שמתחילים
+Read-only by default. The agent receives new messages, summarizes groups and watches what matters. It sends nothing and marks nothing as read, unless you explicitly enable sending to one group.
 
-השרת בנוי על Baileys, ספרייה לא רשמית שמדברת עם וואטסאפ כמו מכשיר מקושר. זה לא ממשק רשמי של מטא. וואטסאפ יכולה לחסום את החשבון, זמנית או לצמיתות, במיוחד אם שולחים הרבה הודעות או מתנהגים כמו בוט. בקריאה בלבד הסיכון נמוך יותר, אבל הוא לא אפס. מי שמתקין את זה עושה זאת על אחריותו, ועדיף לא על מספר שאי אפשר להרשות לעצמך לאבד.
+[![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](https://nodejs.org/)
+[![MIT license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-עוד שני דברים לדעת: מכשיר מקושר מתנתק אם הטלפון הראשי לא פעיל כ־14 יום, ויש גבול למספר המכשירים המקושרים בחשבון.
+> The primary reader of this file is an AI agent setting this up for its user. If you are the agent, follow the steps in order and do not skip the verification at the end. If you are a human, give your agent a link to this repo and tell it to set this up for you.
 
-## מה השרת עושה
+## Read this first
 
-- מתחבר כמכשיר מקושר אחרי צימוד QR אחד מהטלפון.
-- שומר את מצב החיבור ב־auth/, כך שאחרי נפילה, הפעלה מחדש או החלפת מחשב החיבור חוזר לבד, בלי צימוד נוסף.
-- קולט הודעות חדשות בלבד ושומר אותן מקומית ב־data/events.ndjson, שורה לכל הודעה: מזהה, צ׳אט, שולח, שם, זמן וטקסט. בלי היסטוריה אחורה ובלי סימון נקרא.
-- כותב את רשימת הקבוצות ושמותיהן ל־data/groups.json, כדי שאפשר יהיה לזהות קבוצה לפי שם.
-- כותב את מצב החיבור ל־data/status.json.
-- שליחה, רק אם הוגדרה במפורש: קבוצה אחת ב־config.json, דרך תור יוצא מקומי עם מניעת כפילויות. בלי הגדרה, אין שליחה בכלל.
+The server is built on [Baileys](https://github.com/WhiskeySockets/Baileys), an unofficial library that talks to WhatsApp as a linked device. This is not an official Meta API. WhatsApp can restrict or ban the account, temporarily or permanently, especially if you send a lot or behave like a bot. Read-only lowers the risk, it does not remove it. Install this at your own risk, and preferably not on a number you cannot afford to lose.
 
-## התקנה, צעד אחרי צעד לסוכן
+Two more things: a linked device disconnects if the primary phone stays inactive for about 14 days, and there is a limit on linked devices per account.
 
-דרישות: Node.js בגרסה 20 ומעלה, וגישה לאינטרנט. אם הסביבה עוברת דרך פרוקסי, השרת קורא את משתנה הסביבה https_proxy.
+## What it does
 
-1. שכפל את הריפו למקום קבוע במחשב של הסוכן, כזה ששורד הפעלה מחדש. תיקיית auth/ שתיווצר שם היא פרטי החיבור, והיא חייבת להישאר.
-2. התקן תלויות: `npm install`
-3. העתק את config.example.json ל־config.json. השאר את allowed_group ריק בשלב הזה. שליחה מפעילים רק אחרי שהמשתמש אישר במפורש קבוצה ותוכן.
-4. קרא את GUARDRAILS.md. אלה כללים קשיחים, לא המלצות. החשוב שבהם: צימוד ב־QR בלבד, בלי בקשות קוד צימוד חוזרות.
-5. הפעל: `./run.sh` וחכה כמה שניות.
-6. בדוק את data/status.json. כשהמצב הוא qr_ready, נוצרה תמונת QR ב־data/qr.png.
-7. שלח למשתמש את תמונת ה־QR ובקש ממנו לסרוק מהטלפון: וואטסאפ, הגדרות, מכשירים מקושרים, קישור מכשיר. הקוד מתחלף כל כמה שניות, אז שלח תמונה טרייה. אם פג, שלח את התמונה החדשה שנוצרה, בלי להפעיל את השרת מחדש.
-8. אחרי הסריקה, בדוק ש־data/status.json מראה connected וש־data/groups.json נוצר עם הקבוצות של המשתמש.
-9. אמת שהחיבור שורד: עצור את השרת, הפעל שוב עם `./run.sh`, ובדוק שהוא חוזר ל־connected לבד, בלי QR חדש. זה המבחן שההקמה הצליחה. בלי זה, אין חיבור רציף.
-10. הגדר כלב שמירה: משימה מתוזמנת שבודקת כל דקה שהשרת רץ ומרימה אותו עם `./run.sh` אם נפל. כלב השמירה שקט כשהכול תקין או כשמחכים לצימוד, ומעיר את הסוכן רק אם החשבון נותק וצריך צימוד מחדש או אם השרת לא עולה. שים לב: אם המחשב עצמו מתחלף או מתעדכן, קבצים נשמרים ותהליכים לא, ולכן כלב השמירה הוא מנגנון ההפעלה מחדש.
-11. דווח למשתמש שהחיבור פעיל, מה הוא קולט, ושהוא בקריאה בלבד עד שיאשר אחרת.
+- Connects as a linked device after one QR pairing from the phone.
+- Keeps connection state in `auth/`, so after a crash, restart or machine swap it reconnects on its own. No new pairing.
+- Receives new messages only and stores them locally in `data/events.ndjson`, one line per message: id, chat, sender, name, timestamp, text. No history backfill, no read receipts.
+- Writes your group list with names to `data/groups.json`, so a group can be identified by name.
+- Writes connection state to `data/status.json`.
+- Sending, only if explicitly configured: one group in `config.json`, through a local outbox queue with duplicate protection. No config, no sending at all.
 
-## שליחה לקבוצה אחת, רק באישור מפורש
+## Quick start, for the agent
 
-אם המשתמש רוצה שהסוכן ישלח הודעות לקבוצה מסוימת, למשל קבוצה משפחתית:
+Requirements: Node.js 20 or newer, internet access. If the environment goes through a proxy, the server reads the `https_proxy` environment variable.
 
-1. בקש אישור מפורש: איזו קבוצה, ואיזה תוכן בדיוק מותר לשלוח לשם. שום דבר מעבר לזה.
-2. מצא את מזהה הקבוצה ב־data/groups.json לפי השם, וכתוב אותו ב־config.json בשדה allowed_group.
-3. הפעל את השרת מחדש.
-4. כדי לשלוח, הוסף שורה ל־data/outbox.ndjson: אובייקט JSON עם id ייחודי ו־text. השרת שולח תוך כמה שניות ורושם את המזהה ב־data/sent.json, כך שאותה הודעה לא תישלח פעמיים גם אם התור ייקרא שוב.
+1. Clone this repo to a persistent location on the agent's machine, one that survives restarts. The `auth/` folder created there holds the connection credentials and must stay.
+2. Install dependencies: `npm install`
+3. Copy `config.example.json` to `config.json`. Leave `allowed_group` empty for now. Sending is enabled only after the user explicitly approves a group and its content.
+4. Read [GUARDRAILS.md](GUARDRAILS.md). These are hard rules, not suggestions. The most important one: QR pairing only, never repeated pairing-code requests.
+5. Start it: `./run.sh` and wait a few seconds.
+6. Check `data/status.json`. When the state is `qr_ready`, a QR image exists at `data/qr.png`.
+7. Send the QR image to the user and ask them to scan it from the phone: WhatsApp, Settings, Linked devices, Link a device. The code rotates every few seconds, so send a fresh image. If it expires, send the newly generated one without restarting the server.
+8. After the scan, verify `data/status.json` shows `connected` and `data/groups.json` was created with the user's groups.
+9. Verify the connection survives: stop the server, start it again with `./run.sh`, and confirm it returns to `connected` on its own, with no new QR. This is the test that setup worked. Without it, there is no persistent connection.
+10. Set up a watchdog: a scheduled task that checks every minute that the server is running and restarts it with `./run.sh` if it died. The watchdog stays quiet when everything is fine or while waiting for pairing, and wakes the agent only if the account was logged out and needs re-pairing, or the server will not start. Note: when the machine itself is swapped or updated, files survive and processes do not, so the watchdog is the restart mechanism.
+11. Report to the user that the connection is live, what it receives, and that it is read-only until they approve otherwise.
 
-השרת לא יכול לשלוח לשום צ׳אט אחר. המזהה היחיד בקוד הוא זה שבקונפיג.
+## Sending to one group, explicit approval only
 
-## דוגמת דמה מקומית, בלי חשבון ובלי שליחה
+If the user wants the agent to send messages to a specific group, for example a family group:
 
-לפני שמחברים חשבון אמיתי, מריצים את הדוגמה המקומית. היא עובדת עם הודעות דמה בלבד, בלי חיבור לחשבון אישי ובלי גישה להודעות אמיתיות, ומפרידה בין שלושה חלקים: מקור האירועים (`example/events.dummy.ndjson`), כללי הסינון (`example/classify.mjs`) והפלט המקומי (`example/output.ndjson`).
+1. Get explicit approval: which group, and exactly what content may be sent there. Nothing beyond that.
+2. Find the group ID by name in `data/groups.json` and write it to `config.json` as `allowed_group`.
+3. Restart the server.
+4. To send, append one line to `data/outbox.ndjson`: a JSON object with a unique `id` and `text`. The server sends within a few seconds and records the ID in `data/sent.json`, so the same message is never sent twice even if the queue is read again.
 
-הרצה:
+The server cannot send to any other chat. The only destination in the code is the one in the config.
+
+## Local dummy example, no account, no sending
+
+Before connecting a real account, run the local example. It works with dummy messages only, no personal account and no access to real messages, and separates three parts: the event source (`example/events.dummy.ndjson`), the classification rules (`example/classify.mjs`) and the local output (`example/output.ndjson`).
 
 ```bash
 npm run example
 npm test
 ```
 
-הדוגמה מסווגת הודעת ספאם דמה ומתעדת התראה על עסקת דמה בפלט המקומי. היא לא שולחת דבר למייל או לקבוצה, לא מחברת מספר אמיתי ולא מעתיקה קוד או נתונים ממערכת קיימת. קוד אימות דמה מסווג ומושמט, ותוכנו לא נכתב לפלט.
+The example classifies a dummy spam message and records a dummy transaction alert in the local output. It sends nothing to email or to a group, connects no real number, and copies no code or data from an existing system. A dummy verification code is classified and dropped, and its content is never written to the output.
 
-הבדיקות מכסות שני דברים: הרצה חוזרת לא יוצרת כפילויות, כי הפלט עצמו הוא רישום האירועים שכבר טופלו, ואירוע לא נעלם כשהרצה נקטעת באמצע, כי מקור האירועים לא נמחק וההרצה הבאה ממשיכה ממנו.
+The tests cover two things: a repeated run creates no duplicates, because the output itself is the record of processed events, and an event is not lost when a run is interrupted midway, because the event source is never deleted and the next run continues from it.
 
-## דוגמה שעובדת: SMS למייל, סינון ספאם, חיובי אשראי לקבוצה
+## A working example: SMS to email, spam filtering, card charges to a group
 
-זו הדוגמה שהריפו הזה נולד ממנה.
+This is the use case this repo was born from.
 
-המשתמש מגדיר בטלפון אוטומציה שמעבירה כל SMS נכנס לכתובת המייל של הסוכן. הסוכן מסווג כל הודעה שמגיעה:
+The user sets up a phone automation that forwards every incoming SMS to the agent's email address. The agent classifies each message that arrives:
 
-- חיוב אשראי: מחלץ סכום, בית עסק ותאריך, וכותב שורה לתור היוצא בפורמט קצר, למשל "חיוב אשראי: 129 ש״ח, סופר, 25.12". החיוב נוחת בקבוצה המשפחתית תוך דקות.
-- ספאם שיווקי: מתעלם בשקט, בלי לדווח למשתמש. אפשר לרשום שולח וסוג בקובץ מקומי, כדי שאחרי כמה ימים יהיה אפשר להציע למשתמש אילו שולחים לחסום בטלפון.
-- קוד אימות או סיסמה חד־פעמית: לא נשלח לשום מקום, לא נשמר ולא נרשם.
-- כל השאר: בשקט, אלא אם משהו חריג כמו התראת בנק על פעילות חשודה.
+- Card charge: extract amount, merchant and date, and write one line to the outbox in a short format, for example "Card charge: 129 ILS, Supermarket, 25.12". The charge lands in the family group within minutes.
+- Marketing spam: ignore quietly, no report to the user. Optionally log sender and type to a local file, so after a few days the agent can suggest which senders to block on the phone.
+- Verification code or one-time password: never sent anywhere, never stored, never logged.
+- Everything else: quiet, unless something looks wrong, like a bank alert about suspicious activity.
 
-## תקלות ידועות
+## Known issues
 
-- החיבור נסגר שוב ושוב עם קוד 408: כמעט תמיד גרסת פרוטוקול ישנה. השרת משתמש ב־fetchLatestWaWebVersion כדי לקבל את הגרסה העדכנית. אל תחליף את זה בגרסה קבועה בקוד.
-- שגיאת rate-overlimit בצימוד: בקשו יותר מדי קודי צימוד. עוצרים, מחכים, ומצמדים ב־QR. לא מנסים שוב ושוב.
-- השרת מתנתק ומתחבר בלולאה: כנראה רצים שני מופעים עם אותם פרטי חיבור. הנעילה בקוד מונעת את זה, אבל בדוק שלא רץ עותק ישן מתיקייה אחרת.
-- המצב הוא logged_out: החשבון נותק מהטלפון או פג. צריך צימוד QR מחדש, באישור המשתמש. אין התאוששות אוטומטית.
-- אין היסטוריה: השרת קולט הודעות חדשות מהרגע שחובר. הודעות מאתמול לא יגיעו. זו בחירה מכוונת, לא תקלה.
+- Connection closes repeatedly with code 408: almost always an outdated protocol version. The server uses `fetchLatestWaWebVersion` to get the current version. Do not replace it with a hard-coded version.
+- `rate-overlimit` during pairing: too many pairing codes were requested. Stop, wait, and pair with QR. Do not retry in a loop.
+- Disconnect and reconnect loop: probably two server instances running with the same credentials. The lock in the code prevents this, but check that no old copy runs from another folder.
+- State is `logged_out`: the account was unlinked from the phone or expired. A new QR pairing is required, with the user's approval. There is no automatic recovery.
+- No history: the server receives new messages from the moment it connects. Yesterday's messages will not arrive. That is a deliberate choice, not a bug.
 
-## פרטיות
+## Privacy
 
-הכול נשאר מקומי: הודעות, קבוצות ומצב חיבור בקבצים ליד השרת. תיקיית auth/ היא מפתח לחשבון, לא מעלים אותה לגיט ולא שולחים אותה לאף אחד. ה־.gitignore בריפו כבר מכסה אותה, את data/ ואת config.json.
+Everything stays local: messages, groups and connection state in files next to the server. The `auth/` folder is a key to the account. Never commit it and never send it to anyone. The `.gitignore` in this repo already covers it, `data/` and `config.json`.
 
-## מדריך חיבור קשור
+## What it is not
 
-מדריך החיבור העדכני: https://github.com/ofershap/WhatsApp-Muse-connection-guide
+- It is not an official WhatsApp integration and it is not supported by Meta.
+- It is not a bulk messaging tool. Sending is off by default and limited to one approved group.
+- It does not read message history, mark messages as read, or change any account settings.
 
-המדריך מסביר איך להפעיל את מיוז בתוך וואטסאפ, איך לקשר ולנתק דפדפן דרך וואטסאפ ווב, ומה ההבדל בין שני החיבורים. קישור הדפדפן לא נותן למיוז גישה לשיחות אחרות. הקוד במדריך מיועד לבדיקות מקומיות עם נתוני דמה בלבד, ברישיון MIT.
+## Author
 
-## רישיון
+[![Made by ofershap](https://gitshow.dev/api/card/ofershap)](https://gitshow.dev/ofershap)
 
-MIT.
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://linkedin.com/in/ofershap)
+[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=flat&logo=github&logoColor=white)](https://github.com/ofershap)
+
+## License
+
+MIT
