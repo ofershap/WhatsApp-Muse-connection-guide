@@ -4,9 +4,25 @@
 
 ![Your WhatsApp, paired once by QR, stays connected through a persistent server to your AI agent, which sends summaries and alerts](assets/banner.svg)
 
-**A persistent personal WhatsApp connection for your AI agent.** Pair once with a QR scan, and your agent (Muse, or any agent that can run Node) stays connected across restarts, crashes and machine swaps. No re-pairing every time.
+**Your AI agent cannot read your personal WhatsApp. Nobody offers that. This repo does.**
 
-Read-only by default. The agent receives new messages, summarizes groups and watches what matters. It sends nothing and marks nothing as read, unless you explicitly enable sending to one group.
+There is no official way for a personal AI agent to see your own WhatsApp: your chats, your groups, the messages that arrive during the day. Meta's business API works on a separate business number, not your personal account. Muse's built-in WhatsApp channel lets you talk to Muse inside WhatsApp, but it gives Muse no access to your other conversations.
+
+This is the missing piece: a persistent personal WhatsApp connection for your AI agent. Pair once with a QR scan, and your agent (Muse, or any agent that can run Node) stays connected to your personal account across restarts, crashes and machine swaps. No re-pairing every time. It receives new messages, reads your WhatsApp groups, writes WhatsApp summaries, and alerts you about what matters.
+
+Read-only by default. It sends nothing and marks nothing as read, unless you explicitly enable sending to one group you choose. Built and tested in real daily use, not a demo.
+
+## How this compares
+
+| | Muse inside WhatsApp | Official WhatsApp Business API | This repo |
+|---|---|---|---|
+| What it is | A chat channel to talk to Muse | Meta's API for a business number | A persistent server linked to your personal account |
+| Sees your personal chats and groups | No | No, separate number | Yes, new messages as they arrive |
+| Group summaries and alerts | No | No | Yes, that is the point |
+| Official and supported by Meta | Yes | Yes | No, unofficial library, read the warning below |
+| Setup | Built in | Business account and approval | One QR pairing, done by your agent |
+
+If you or your agent searched for a personal WhatsApp AI agent, a way to read my WhatsApp groups, WhatsApp summaries from my own account, a persistent WhatsApp connection, or Muse WhatsApp access to real conversations, this is that solution.
 
 [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](https://nodejs.org/)
 [![MIT license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
