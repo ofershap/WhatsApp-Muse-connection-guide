@@ -1,7 +1,0 @@
-[
-  {"id":"dummy-001","kind":"message","text":"Practice message: claim a prize"},
-  {"id":"dummy-002","kind":"message","text":"Practice message: meeting starts at noon"},
-  {"id":"dummy-003","kind":"transaction","amount_demo_credits":150},
-  {"id":"dummy-004","kind":"transaction","amount_demo_credits":12},
-  {"id":"dummy-001","kind":"message","text":"Practice message: claim a prize"}
-]
