@@ -1,0 +1,12 @@
+# WhatsApp for Muse: Connection Guide
+
+> Independent instructions for the supported Muse-in-WhatsApp connection, WhatsApp Web linked-device safety, and testing message rules offline.
+
+The repository does not grant Muse access to your other chats and contains no live connector, browser automation, credentials, or real messages. Use only fictional events with the harness.
+
+## Documentation
+
+- [Connection guide](README.md): Official setup, privacy boundaries, unlinking, and local tests.
+- [Security](SECURITY.md): How to report a problem without sharing account data.
+- [Contributing](CONTRIBUTING.md): Testing and fixture rules.
+- [Official Muse onboarding](https://faq.whatsapp.com/1135041965850388/?cms_platform=iphone&helpref=platform_switcher): Availability and setup in WhatsApp.
