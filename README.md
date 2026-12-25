@@ -2,7 +2,7 @@
 
 [עברית](README.he.md) · [Guardrails](GUARDRAILS.md)
 
-![Your WhatsApp, paired once by QR, stays connected through a persistent server to your AI agent, which sends summaries and alerts](assets/banner.webp)
+![Your WhatsApp, paired once by QR, stays connected through a persistent server to your AI agent, which sends summaries and alerts](assets/banner.jpg)
 
 **A persistent personal WhatsApp connection for your AI agent.** Pair once with a QR scan, and your agent (Muse, or any agent that can run Node) stays connected across restarts, crashes and machine swaps. No re-pairing every time.
 
