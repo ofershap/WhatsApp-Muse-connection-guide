@@ -7,3 +7,4 @@ export function classify(event) {
   if (/מבצע|הנחה|לחצו כאן/.test(text)) return { kind: 'spam', action: 'log_spam' };
   return { kind: 'other', action: 'ignore' };
 }
+

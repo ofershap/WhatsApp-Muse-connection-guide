@@ -48,3 +48,4 @@ test('interrupted run loses no event', () => {
   assert.equal(result.written, 3);
   assert.deepEqual(read(outputFile).map((r) => r.id), ['dummy-1', 'dummy-2', 'dummy-3', 'dummy-4']);
 });
+

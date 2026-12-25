@@ -105,3 +105,4 @@ Everything stays local: messages, groups and connection state in files next to t
 ## License
 
 MIT
+

@@ -53,3 +53,4 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`dummy example: ${result.written} new records, ${result.total} events total`);
   console.log('output: example/output.ndjson (local file only, nothing sent)');
 }
+
